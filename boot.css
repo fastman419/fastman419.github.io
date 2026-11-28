@@ -1,3 +1,4 @@
+@font-face{font-family:"Doto";font-weight:900;font-display:swap;src:url(/fonts/doto-900.woff2) format("woff2")}
 /* Launch screen: drawn from plain HTML the moment the page opens, before the app's code arrives, and by the app itself
    while it opens a farm. A calm centred mark on paper, the same as the installed app's own splash (manifest
    background_color + icon), so opening Recordance never flashes an empty dashboard and then jumps to another page.
@@ -8,8 +9,8 @@
 html,body{margin:0;background:var(--sk-paper)}
 .sk{display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding:24px max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:var(--sk-paper);color:var(--sk-fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .sk-splash{display:flex;flex-direction:column;align-items:center;width:100%;max-width:360px;margin-top:-6vh;text-align:center}
-.sk-logo{display:flex;align-items:center;gap:12px;font:700 24px/1 ui-monospace,SFMono-Regular,Menlo,"Roboto Mono",monospace;letter-spacing:-.02em;text-transform:uppercase;color:var(--sk-fg)}
-.sk-logo i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#1F5135;color:#fff;font:700 20px/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-style:normal}
+.sk-logo{display:flex;align-items:center;gap:12px;font:900 27px/1 "Doto",ui-monospace,SFMono-Regular,Menlo,"Roboto Mono",monospace;letter-spacing:-.02em;text-transform:uppercase;color:var(--sk-fg)}
+.sk-logo i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#1F5135;color:#fff;font-style:normal}.sk-logo i svg{width:64%;height:auto;display:block}
 .sk-sub{margin:12px 0 0;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--sk-mu)}
 .sk-load{position:relative;overflow:hidden;width:120px;height:3px;margin-top:28px;border-radius:2px;background:var(--sk-bar);opacity:0;animation:sk-in .3s ease-out .4s forwards}
 .sk-load::after{content:"";position:absolute;inset:0 auto 0 0;width:40%;border-radius:2px;background:var(--sk-acc);animation:sk-run 1.2s cubic-bezier(.65,0,.35,1) infinite}
