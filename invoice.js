@@ -1,0 +1,42 @@
+// The buyer's check page for an invoice: invoice.html?t=<token>. Plain words, never server text; no cookies, no tracking.
+const $ = id => document.getElementById(id), cfg = window.RC_VERIFY || {};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const money = (n, cur) => { const v = Number(n) || 0, f = Math.round(v * 100) % 100 ? 2 : 0; try { return new Intl.NumberFormat("en", { style:"currency", currency:cur || "NGN", currencyDisplay:"narrowSymbol", minimumFractionDigits:f, maximumFractionDigits:f }).format(v); } catch { return (cur || "") + " " + v.toFixed(f); } };
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const day = v => esc(String(v || "").slice(0, 10));
+const say = (cls, t) => { $("out").innerHTML = '<div class="verdict ' + cls + '" role="alert">' + esc(t) + "</div>"; };
+
+async function check(t) {
+  if (!/^[A-Za-z0-9_-]{20,44}$/.test(t || "")) return say("bad", "This link is not complete. Ask the farm to send it again, or scan the code on the invoice.");
+  if (navigator.onLine === false) return say("bad", "No internet. Connect to the internet to check this invoice.");
+  let r; const ctl = typeof AbortController === "function" ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 20000);
+  try {
+    const res = await fetch(cfg.functionsUrl + "/verify-invoice?t=" + encodeURIComponent(t), ctl ? { signal:ctl.signal } : {});
+    if (res.status === 404) return say("warn", "This invoice has not reached Recordance yet. An invoice made with no internet arrives once the farmer's phone is back online. If it still does not appear, ask the farm.");
+    if (res.status === 429) return say("bad", "Too many checks. Please wait a minute and try again.");
+    if (!res.ok) return say("bad", "This invoice could not be checked right now. Please try again in a moment.");
+    r = await res.json();
+  } catch (e) { return say("bad", e && e.name === "AbortError" ? "The internet is too slow right now. Please try again in a moment." : "This invoice could not be checked right now. Please try again in a moment."); }
+  finally { clearTimeout(tm); }
+  const i = r && r.invoice; if (!i) return say("bad", "This invoice could not be checked right now. Please try again in a moment.");
+  const cur = i.cur, late = i.status !== "Paid" && i.status !== "Cancelled" && i.balance > 0 && i.due && i.due < today();
+  const v = i.status === "Cancelled" ? ["bad", "This invoice was cancelled by the farm. Do not pay it."]
+    : i.status === "Paid" || i.balance <= 0 ? ["ok", "Genuine Recordance invoice. Fully paid."]
+    : late ? ["warn", "Genuine Recordance invoice. " + money(i.balance, cur) + " was due on " + i.due + "."]
+    : ["ok", "Genuine Recordance invoice. " + money(i.balance, cur) + " to pay by " + i.due + "."];
+  const lines = (i.lines || []).map(l => "<tr><td>" + esc(l.d) + "</td><td>" + esc(l.q) + " " + esc(l.u) + "</td><td>" + esc(money(l.p, cur)) + "</td><td>" + esc(money(Math.round(l.q * l.p * 100) / 100, cur)) + "</td></tr>").join("");
+  const tot = (k, x, b) => "<tr><td colspan=3>" + (b ? "<b>" + esc(k) + "</b>" : esc(k)) + "</td><td>" + (b ? "<b>" + esc(x) + "</b>" : esc(x)) + "</td></tr>";
+  $("out").innerHTML = '<div class="verdict ' + v[0] + '">' + esc(v[1]) + "</div>" +
+    '<div class="card"><h2 style="margin-top:0">' + esc(i.farm || "Farm") + '</h2><div class="kv">' +
+    "<span>Farm ID</span><span class=\"mono\">" + (r.farmId ? esc(r.farmId) : "This farm has no Farm ID yet") + "</span>" +
+    "<span>Invoice</span><span class=\"mono\">" + esc(i.no || "—") + "</span><span>Buyer</span><span>" + esc(i.buyer) + "</span>" +
+    "<span>Date</span><span>" + esc(i.date) + "</span><span>Pay by</span><span>" + esc(i.due) + "</span>" +
+    "<span>Status</span><span><span class=\"pill " + (v[0] === "ok" ? "p-ok" : v[0] === "warn" ? "p-soon" : "p-bad") + "\">" + esc(late ? "Overdue" : i.status) + "</span></span></div></div>" +
+    '<div class="card"><table><tr><th>What</th><th>Quantity</th><th>Price</th><th>Amount</th></tr>' + lines +
+    tot("Subtotal", money(i.sub, cur)) + (i.disc ? tot("Discount", "−" + money(i.disc, cur)) : "") + (i.tax ? tot("Tax (" + i.taxPct + "%)", money(i.tax, cur)) : "") +
+    tot("Total", money(i.total, cur), true) + tot("Paid", money(i.paid, cur)) + tot("Still to pay", money(Math.max(0, i.balance), cur), true) + "</table>" +
+    (i.notes ? '<p class="note" style="margin-top:12px;white-space:pre-wrap">' + esc(i.notes) + "</p>" : "") + "</div>" +
+    '<p class="note">Recordance first received this invoice on ' + day(r.firstSeen) + " and last updated it on " + day(r.updated) + '. <button class="g noprint" id="printbtn">Print</button></p>';
+  const pb = $("printbtn"); if (pb) pb.onclick = () => print();
+}
+check(new URLSearchParams(location.search).get("t"));
