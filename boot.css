@@ -25,3 +25,8 @@ html,body{margin:0;background:var(--sk-paper)}
 @keyframes sk-run{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @keyframes sk-in{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.sk-b{animation:none}.sk-load::after{animation:none;width:100%;opacity:.5}}
+
+/* The opening page's words in the HTML itself (scripts/build-site.mjs), under the launch screen until the app starts. */
+.seo-home{max-width:720px;margin:0 auto;padding:32px 20px 64px;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--sk-fg)}
+.seo-home h1{font-size:28px;line-height:1.2;margin:0 0 12px}.seo-home h2{font-size:20px;margin:28px 0 8px}.seo-home h3{font-size:17px;margin:18px 0 4px}
+.seo-home a{color:inherit}
