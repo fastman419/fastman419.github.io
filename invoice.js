@@ -19,6 +19,7 @@ async function check(t) {
   } catch (e) { return say("bad", e && e.name === "AbortError" ? "The internet is too slow right now. Please try again in a moment." : "This invoice could not be checked right now. Please try again in a moment."); }
   finally { clearTimeout(tm); }
   const i = r && r.invoice; if (!i) return say("bad", "This invoice could not be checked right now. Please try again in a moment.");
+  if (i.kind === "receipt") return showReceipt(i, r);
   const cur = i.cur, late = i.status !== "Paid" && i.status !== "Cancelled" && i.balance > 0 && i.due && i.due < today();
   const v = i.status === "Cancelled" ? ["bad", "This invoice was cancelled by the farm. Do not pay it."]
     : i.status === "Paid" || i.balance <= 0 ? ["ok", "Genuine Recordance invoice. Fully paid."]
@@ -37,6 +38,21 @@ async function check(t) {
     tot("Total", money(i.total, cur), true) + tot("Paid", money(i.paid, cur)) + tot("Still to pay", money(Math.max(0, i.balance), cur), true) + "</table>" +
     (i.notes ? '<p class="note" style="margin-top:12px;white-space:pre-wrap">' + esc(i.notes) + "</p>" : "") + "</div>" +
     '<p class="note">Recordance first received this invoice on ' + day(r.firstSeen) + " and last updated it on " + day(r.updated) + '. <button class="g noprint" id="printbtn">Print</button></p>';
+  const pb = $("printbtn"); if (pb) pb.onclick = () => print();
+}
+// A receipt: the money received, who paid and what for (receipt.html?t=…, the same check as an invoice).
+function showReceipt(i, r) {
+  const cur = i.cur, rev = i.status === "Reversed";
+  const v = rev ? ["bad", "This receipt was reversed by the farm. The payment was undone."] : ["ok", "Genuine Recordance receipt. " + money(i.amount, cur) + " received on " + i.date + "."];
+  const kv = (k, x) => x ? "<span>" + esc(k) + "</span><span>" + esc(x) + "</span>" : "";
+  $("out").innerHTML = '<div class="verdict ' + v[0] + '">' + esc(v[1]) + "</div>" +
+    '<div class="card"><h2 style="margin-top:0">' + esc(i.farm || "Farm") + '</h2><div class="kv">' +
+    "<span>Farm ID</span><span class=\"mono\">" + (r.farmId ? esc(r.farmId) : "This farm has no Farm ID yet") + "</span>" +
+    "<span>Receipt</span><span class=\"mono\">" + esc(i.no || "—") + "</span>" + kv("Received from", i.buyer) +
+    kv("Amount", money(i.amount, cur)) + kv("Date", i.date) + kv("Paid by", [i.method, i.ref].filter(Boolean).join(" · ")) + kv("For", i.forText) +
+    (i.invNo ? kv("Invoice", i.invNo) + kv("Invoice total", money(i.invTotal, cur)) + kv("Still to pay on the invoice", money(i.balance, cur)) : "") +
+    "<span>Status</span><span><span class=\"pill " + (rev ? "p-bad" : "p-ok") + "\">" + esc(i.status) + "</span></span></div></div>" +
+    '<p class="note">Recordance first received this receipt on ' + day(r.firstSeen) + " and last updated it on " + day(r.updated) + '. <button class="g noprint" id="printbtn">Print</button></p>';
   const pb = $("printbtn"); if (pb) pb.onclick = () => print();
 }
 check(new URLSearchParams(location.search).get("t"));
