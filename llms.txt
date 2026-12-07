@@ -1,0 +1,20 @@
+# Recordance
+
+> Recordance (Recordance.app) is a free farm record book for farmers in Nigeria and across Africa. It works on a phone or computer with no data signal. A farmer says or types what happened ("sold 20 bags of maize for 400,000"), and Recordance saves it as a record, works out profit for each crop and animal, tracks who owes money, and makes invoices and receipts that can be sent on WhatsApp. A Farm ID and a signed export passport let buyers, exporters and lenders check a farm by link or QR code.
+
+Facts:
+- Free to start. Web app at https://recordance.app; installs from the browser on Android, iPhone and computers.
+- Works offline; records stay on the phone first and sync when there is signal.
+- Languages: English, French, Portuguese, Spanish, Swahili, Zulu.
+- Not AI bookkeeping and not a tax filer: the tax summary is a draft for the farmer or an accountant.
+- Based in Abuja, Nigeria. Support on WhatsApp +234 913 485 1960.
+
+## Main pages
+- [Farm record keeping app](https://recordance.app/farm-record-keeping-app/): what Recordance does and who it is for
+- [Farm management app](https://recordance.app/farm-management-app/)
+- [Farm accounting software](https://recordance.app/farm-accounting-software/)
+- [Free farm calculators](https://recordance.app/tools/): profit, cost per bag, feed, break-even, loans
+- [Farm business lessons](https://recordance.app/learn/)
+- [What's new](https://recordance.app/whats-new/): releases with dates
+- [Check an export passport](https://recordance.app/verify.html)
+- [Support](https://recordance.app/support.html), [Privacy](https://recordance.app/privacy.html), [Terms](https://recordance.app/terms.html)
