@@ -11,10 +11,12 @@
   }
   setTimeout(show, 6000);
   window.addEventListener("offline", function () { setTimeout(show, 1500); });
-  // "Try again" with internet: forget the stored copy of the app and fetch it fresh, so a stored copy that does not start can
-  // never trap the phone on this screen. Without internet: just try again (the records on the phone are never touched).
+  // "Try again" just opens again: throwing away the stored copy would mean downloading everything on a weak line. Only when that
+  // did not help (a second tap within ten minutes, with internet) is the stored copy forgotten and fetched fresh, so a copy
+  // that does not start can never trap the phone here. The records on the phone are never touched.
+  var again = false; try { again = Date.now() - Number(sessionStorage.getItem("rc_again") || 0) < 600000; } catch (e) {}
   if (btn) btn.addEventListener("click", function () {
-    if (navigator.onLine !== false && window.caches) { caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).catch(function () {}).then(function () { location.replace("/?fresh=" + Date.now()); }); }
-    else location.reload();
+    if (again && navigator.onLine !== false && window.caches) { caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).catch(function () {}).then(function () { location.replace("/?fresh=" + Date.now()); }); }
+    else { try { sessionStorage.setItem("rc_again", String(Date.now())); } catch (e) {} location.reload(); }
   });
 })();
