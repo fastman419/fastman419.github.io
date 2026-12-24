@@ -12,12 +12,12 @@
   }
 })();
 try { var t = localStorage.getItem("rc_theme"); if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
-/* 3. Glass bars on the iPhone web app only (not the store apps): same rule and numbers as src/lib/glass.js. */
+/* 3. Glass bars on phones (not tablets, computers or phones with 2 GB of memory or less): same rule and numbers as src/lib/glass.js. */
 try {
-  if (/iPhone|iPod/.test(navigator.userAgent) && location.protocol !== "capacitor:") {
+  if (/iPhone|iPod|Android.+Mobile/.test(navigator.userAgent) && !(navigator.deviceMemory && navigator.deviceMemory <= 2)) {
     var gv = localStorage.getItem("rc_glass"), g = gv === null ? 50 : Math.round(Number(gv));
     g = isFinite(g) ? Math.min(100, Math.max(0, g)) : 50;
     var gp = 40 + Math.round(g * 0.55), gr = document.documentElement;
-    gr.classList.add("iosweb"); gr.style.setProperty("--glass-p", gp + "%"); gr.style.setProperty("--glass-pe", Math.min(97, gp + 25) + "%");
+    gr.classList.add("glass"); gr.style.setProperty("--glass-p", gp + "%"); gr.style.setProperty("--glass-pe", Math.min(97, gp + 25) + "%");
   }
 } catch (e) {}

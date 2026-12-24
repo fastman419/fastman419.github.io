@@ -19,9 +19,9 @@ html,body{margin:0;background:var(--sk-paper)}
 .sk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* Bars for one card that waits on the internet (passport, Farm ID): CardSkeleton in src/ui/Skeleton.jsx. */
 .sk-card{background:var(--sk-card);border:1px solid var(--sk-line);border-radius:8px;padding:18px;margin-bottom:14px}
-.sk-b{display:block;height:12px;border-radius:8px;margin:8px 0;background:linear-gradient(90deg,var(--sk-bar) 0,var(--sk-shine) 40%,var(--sk-bar) 80%) 0 0/300% 100%;animation:sk-move 1.4s ease-in-out infinite}
+.sk-b{display:block;height:12px;border-radius:8px;margin:8px 0;background:var(--sk-bar);animation:sk-move 1.4s ease-in-out infinite}
 .sk-b.h{height:22px;width:55%}.sk-b.w8{width:80%}.sk-b.w6{width:60%}.sk-b.w4{width:40%}.sk-b.w3{width:30%}.sk-b.big{height:30px;width:45%}
-@keyframes sk-move{0%{background-position:100% 0}100%{background-position:0 0}}
+@keyframes sk-move{50%{opacity:.5}}
 @keyframes sk-run{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @keyframes sk-in{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.sk-b{animation:none}.sk-load::after{animation:none;width:100%;opacity:.5}}

@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), cfg = window.RC_VERIFY || {};
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const money = (n, cur) => { const v = Number(n) || 0, f = Math.round(v * 100) % 100 ? 2 : 0; try { return new Intl.NumberFormat("en", { style:"currency", currency:cur || "NGN", currencyDisplay:"narrowSymbol", minimumFractionDigits:f, maximumFractionDigits:f }).format(v); } catch { return (cur || "") + " " + v.toFixed(f); } };
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-const day = v => esc(String(v || "").slice(0, 10));
+const day = v => { const x = String(v || "").slice(0, 10), t = Date.parse(x + "T00:00:00Z"); return esc(/^\d{4}-\d{2}-\d{2}$/.test(x) && !isNaN(t) ? new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" }).format(t) : x); };
 // What this check proves and what it does not: the farm's account sent this copy; the farm's name and payment details
 // are written by the farm. A Farm ID comes from the server's own register, so it is the one thing to compare.
 const caution = (r, owing) => '<p class="note">' + (r.farmId ? "Check that the Farm ID above is the same as the one printed on your copy. "
@@ -28,17 +28,17 @@ async function check(t) {
   const cur = i.cur, late = i.status !== "Paid" && i.status !== "Cancelled" && i.balance > 0 && i.due && i.due < today();
   const v = i.status === "Cancelled" ? ["bad", "This invoice was cancelled by the farm. Do not pay it."]
     : i.status === "Paid" || i.balance <= 0 ? ["ok", "This invoice is in the farm's Recordance book. Fully paid."]
-    : late ? ["warn", "This invoice is in the farm's Recordance book. " + money(i.balance, cur) + " was due on " + i.due + "."]
-    : ["ok", "This invoice is in the farm's Recordance book. " + money(i.balance, cur) + " to pay by " + i.due + "."];
+    : late ? ["warn", "This invoice is in the farm's Recordance book. " + money(i.balance, cur) + " was due on " + day(i.due) + "."]
+    : ["ok", "This invoice is in the farm's Recordance book. " + money(i.balance, cur) + " to pay by " + day(i.due) + "."];
   const lines = (i.lines || []).map(l => "<tr><td>" + esc(l.d) + "</td><td>" + esc(l.q) + " " + esc(l.u) + "</td><td>" + esc(money(l.p, cur)) + "</td><td>" + esc(money(Math.round(l.q * l.p * 100) / 100, cur)) + "</td></tr>").join("");
   const tot = (k, x, b) => "<tr><td colspan=3>" + (b ? "<b>" + esc(k) + "</b>" : esc(k)) + "</td><td>" + (b ? "<b>" + esc(x) + "</b>" : esc(x)) + "</td></tr>";
   $("out").innerHTML = '<div class="verdict ' + v[0] + '">' + esc(v[1]) + "</div>" +
-    '<div class="card"><h2 style="margin-top:0">' + esc(i.farm || "Farm") + '</h2><div class="kv">' +
+    '<div class="card paper"><h2 style="margin-top:0">' + esc(i.farm || "Farm") + '</h2><div class="kv">' +
     "<span>Farm ID</span><span class=\"mono\">" + (r.farmId ? esc(r.farmId) : "This farm has no Farm ID yet") + "</span>" +
     "<span>Invoice</span><span class=\"mono\">" + esc(i.no || "—") + "</span><span>Buyer</span><span>" + esc(i.buyer) + "</span>" +
-    "<span>Date</span><span>" + esc(i.date) + "</span><span>Pay by</span><span>" + esc(i.due) + "</span>" +
+    "<span>Date</span><span>" + day(i.date) + "</span><span>Pay by</span><span>" + day(i.due) + "</span>" +
     "<span>Status</span><span><span class=\"pill " + (v[0] === "ok" ? "p-ok" : v[0] === "warn" ? "p-soon" : "p-bad") + "\">" + esc(late ? "Overdue" : i.status) + "</span></span></div></div>" +
-    '<div class="card"><table><tr><th>What</th><th>Quantity</th><th>Price</th><th>Amount</th></tr>' + lines +
+    '<div class="card paper"><table><tr><th>What</th><th>Quantity</th><th>Price</th><th>Amount</th></tr>' + lines +
     tot("Subtotal", money(i.sub, cur)) + (i.disc ? tot("Discount", "−" + money(i.disc, cur)) : "") + (i.tax ? tot("Tax (" + i.taxPct + "%)", money(i.tax, cur)) : "") +
     tot("Total", money(i.total, cur), true) + tot("Paid", money(i.paid, cur)) + tot("Still to pay", money(Math.max(0, i.balance), cur), true) + "</table>" +
     (i.notes ? '<p class="note" style="margin-top:12px;white-space:pre-wrap">' + esc(i.notes) + "</p>" : "") + "</div>" +
@@ -48,13 +48,13 @@ async function check(t) {
 // A receipt: the money received, who paid and what for (receipt.html?t=…, the same check as an invoice).
 function showReceipt(i, r) {
   const cur = i.cur, rev = i.status === "Reversed";
-  const v = rev ? ["bad", "This receipt was reversed by the farm. The payment was undone."] : ["ok", "This receipt is in the farm's Recordance book. " + money(i.amount, cur) + " received on " + i.date + "."];
+  const v = rev ? ["bad", "This receipt was reversed by the farm. The payment was undone."] : ["ok", "This receipt is in the farm's Recordance book. " + money(i.amount, cur) + " received on " + day(i.date) + "."];
   const kv = (k, x) => x ? "<span>" + esc(k) + "</span><span>" + esc(x) + "</span>" : "";
   $("out").innerHTML = '<div class="verdict ' + v[0] + '">' + esc(v[1]) + "</div>" +
-    '<div class="card"><h2 style="margin-top:0">' + esc(i.farm || "Farm") + '</h2><div class="kv">' +
+    '<div class="card paper"><h2 style="margin-top:0">' + esc(i.farm || "Farm") + '</h2><div class="kv">' +
     "<span>Farm ID</span><span class=\"mono\">" + (r.farmId ? esc(r.farmId) : "This farm has no Farm ID yet") + "</span>" +
     "<span>Receipt</span><span class=\"mono\">" + esc(i.no || "—") + "</span>" + kv("Received from", i.buyer) +
-    kv("Amount", money(i.amount, cur)) + kv("Date", i.date) + kv("Paid by", [i.method, i.ref].filter(Boolean).join(" · ")) + kv("For", i.forText) +
+    kv("Amount", money(i.amount, cur)) + (i.date ? "<span>Date</span><span>" + day(i.date) + "</span>" : "") + kv("Paid by", [i.method, i.ref].filter(Boolean).join(", ")) + kv("For", i.forText) +
     (i.invNo ? kv("Invoice", i.invNo) + kv("Invoice total", money(i.invTotal, cur)) + kv("Still to pay on the invoice", money(i.balance, cur)) : "") +
     "<span>Status</span><span><span class=\"pill " + (rev ? "p-bad" : "p-ok") + "\">" + esc(i.status) + "</span></span></div></div>" +
     caution(r, false) + '<p class="note">Recordance first received this receipt on ' + day(r.firstSeen) + " and last updated it on " + day(r.updated) + '. <button class="g noprint" id="printbtn">Print</button></p>';
