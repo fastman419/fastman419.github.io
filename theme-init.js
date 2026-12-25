@@ -21,3 +21,7 @@ try {
     gr.classList.add("glass"); gr.style.setProperty("--glass-p", gp + "%"); gr.style.setProperty("--glass-pe", Math.min(97, gp + 25) + "%");
   }
 } catch (e) {}
+/* A part of the app that does not arrive (the line dropped for a moment) is noted here, before anything can fail; boot.js
+   then fetches it again by itself. */
+if (typeof window !== "undefined" && window.addEventListener) { window.__lost = [];
+window.addEventListener("error", function (e) { var t = e.target; if (t && t !== window && (t.tagName === "SCRIPT" || t.tagName === "LINK")) { window.__lost.push(String(t.src || t.href || "").split("/").pop().slice(0, 40)); if (window.__lostNow) window.__lostNow(); } }, true); }

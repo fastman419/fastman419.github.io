@@ -9,6 +9,26 @@
     else { t.textContent = "Slow internet"; p.textContent = "Recordance is still loading. Your records are safe on this phone. This can take a little longer on a weak connection."; }
     note.hidden = false;
   }
+  var small = document.createElement("small"); small.style.cssText = "display:block;margin-top:8px;opacity:.8"; note.appendChild(small);
+  var mine = document.currentScript && document.currentScript.src.split("v=")[1] || "";
+  // How many of the parts have arrived, so a farmer can see that it moves (and a picture of this screen says where it stopped).
+  var parts = [].slice.call(document.querySelectorAll('script[type=module][src],link[rel=modulepreload],link[rel=stylesheet]')).map(function (x) { return x.src || x.href; });
+  function count() {
+    if (!document.getElementById("sk-note")) return clearInterval(tick);
+    var got = {}; try { performance.getEntriesByType("resource").forEach(function (r) { if (r.responseEnd > 0) got[r.name] = 1; }); } catch (e) {}
+    var n = parts.filter(function (u) { return got[u]; }).length; small.textContent = n + " of " + parts.length + " parts are here." + (mine ? " (" + mine.slice(0, 6) + (window.__lost && window.__lost.length ? ", " + window.__lost[0] : "") + ")" : "");
+  }
+  var tick = setInterval(count, 1000);
+  // A part was lost on the way: open again by itself, a little later each time, at most 5 times in ten minutes. Parts that did
+  // arrive are kept by the browser and are not paid for twice.
+  function lost() {
+    if (!document.getElementById("sk-note") || navigator.onLine === false || lost.on) return;
+    var k = "rc_lost", a = []; try { a = JSON.parse(sessionStorage.getItem(k) || "[]").filter(function (t) { return Date.now() - t < 600000; }); } catch (e) {}
+    if (a.length >= 5) return show();
+    lost.on = true; setTimeout(function () { if (!document.getElementById("sk-note")) return; a.push(Date.now()); try { sessionStorage.setItem(k, JSON.stringify(a)); } catch (e) { return; } location.reload(); }, 800 + a.length * 2000);
+  }
+  window.__lostNow = lost; if (window.__lost && window.__lost.length) lost();
+  window.addEventListener("online", function () { if (window.__lost && window.__lost.length) lost(); });
   setTimeout(show, 6000);
   window.addEventListener("offline", function () { setTimeout(show, 1500); });
   // "Try again" just opens again: throwing away the stored copy would mean downloading everything on a weak line. Only when that
