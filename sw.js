@@ -1,9 +1,11 @@
 /* Recordance service worker: works offline, keeps secrets out of the cache, and shows reminder notifications. */
-/* The build fills in VERSION (one per release) and PRECACHE (every file of the app), so the whole app, including parts
-   not opened yet (passport QR code, PDF statement reader), works offline after the first visit. */
-const VERSION = "rc-c1dde83f8c", PRECACHE = ["/assets/PlotFiles-CKb9ZWkH.js","/assets/PlotMap-e5rwbH5W.js","/assets/Shell-BWUB8nWG.js","/assets/atkinson-hyperlegible-mono-latin-400-normal-CmMGer93.woff2","/assets/atkinson-hyperlegible-mono-latin-500-normal-CfDLaOZW.woff2","/assets/atkinson-hyperlegible-mono-latin-600-normal-BiYyYOKJ.woff2","/assets/atkinson-hyperlegible-next-latin-400-normal-FfmJh7DR.woff2","/assets/atkinson-hyperlegible-next-latin-500-normal-gHP6TDRs.woff2","/assets/atkinson-hyperlegible-next-latin-600-normal-BBuhw47K.woff2","/assets/atkinson-hyperlegible-next-latin-700-normal-Dpiyiu63.woff2","/assets/atkinson-hyperlegible-next-latin-ext-400-normal-BalHKn7d.woff2","/assets/atkinson-hyperlegible-next-latin-ext-500-normal-CUASR3PD.woff2","/assets/atkinson-hyperlegible-next-latin-ext-600-normal-kZZEtAc7.woff2","/assets/atkinson-hyperlegible-next-latin-ext-700-normal-CBw-mJf_.woff2","/assets/charts-ITo7Peg-.js","/assets/doto-latin-900-normal-4WJMlB6x.woff2","/assets/doto-latin-ext-900-normal-7b41OKfP.woff2","/assets/es-CTfQQ65U.js","/assets/fr-D-5ILZUx.js","/assets/geist-mono-latin-400-normal-DTRLJnHl.woff2","/assets/geist-mono-latin-500-normal-YINYabwD.woff2","/assets/geist-mono-latin-700-normal-DDxuFlf6.woff2","/assets/geist-mono-latin-ext-400-normal-DI-rJ0UV.woff2","/assets/geist-mono-latin-ext-500-normal-Buglb9-a.woff2","/assets/geist-mono-latin-ext-700-normal-Dk9F-MRR.woff2","/assets/index-B80yk2yB.js","/assets/index-BLOVzbyu.js","/assets/index-CEcINbWg.js","/assets/index-CfviTtKE.css","/assets/index-CnmUxv9O.js","/assets/index-CpZyIEw7.js","/assets/index-Icymlzqx.js","/assets/index-_Xp9Anx_.js","/assets/invoicePdf-Bos-Q6BH.js","/assets/literata-latin-600-normal-A9sHopYh.woff2","/assets/literata-latin-700-normal-DYBWKELl.woff2","/assets/literata-latin-800-normal-CAgJjmlx.woff2","/assets/literata-latin-ext-600-normal-iLkdh2tW.woff2","/assets/literata-latin-ext-700-normal-Cd5BSFN5.woff2","/assets/literata-latin-ext-800-normal-YXqKKZyQ.woff2","/assets/literata-vietnamese-600-normal-CKzxoyei.woff2","/assets/literata-vietnamese-700-normal-Cmj-gDIS.woff2","/assets/literata-vietnamese-800-normal-qsFxgcG0.woff2","/assets/mono-500-DhSINlEW.ttf","/assets/motion-CuGwMgCc.js","/assets/pdf.min-BF10Kdvk.js","/assets/pdf.worker.min-CCiZE0Vs.js","/assets/pt-BRfJy9As.js","/assets/qrcode-DrdEENDS.js","/assets/react-DAnFPKhx.js","/assets/supabase-CB7MGzWB.js","/assets/sw-CZCpM_2e.js","/assets/symbols-CiV3LxAt.ttf","/assets/text-400-BNKDrENk.ttf","/assets/text-400-ext-BYQDlPaW.ttf","/assets/text-700-CTRIvEBb.ttf","/assets/text-700-ext-5i5zKwCQ.ttf","/assets/web-BCYWiJX6.js","/assets/web-BVZCetEZ.js","/assets/web-BlyoCLEC.js","/assets/web-C0yBykBx.js","/assets/web-MFRw8Qkj.js","/assets/zu-C6yPJwTp.js","/icons/apple-touch-icon.png","/icons/favicon-32.png","/icons/icon-512.png","/index.html"];
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/theme-init.js?v=c1dde83f8c", "/boot.css?v=c1dde83f8c", "/boot.js?v=c1dde83f8c", "/fonts/doto-900.woff2"];
-const BIG = u => /pdf|\.ttf$/i.test(u);   // the PDF reader, the invoice PDF maker and its fonts: stored last
+/* The build fills in VERSION (one per release) and three lists (vite.config.js):
+   PRECACHE  what every screen needs: a new release takes over as soon as these have arrived, so an update is small (26 Dec 2026:
+             everything together was 2.2 MB, and an app closed after a few seconds never got there);
+   LANGS     the languages, one file each: the farmer's own one counts as needed, the others come later;
+   LATER     fonts, the QR code, the PDF reader and maker: fetched quietly while the app is open, so all of it works offline too. */
+const VERSION = "rc-88d60f48cb", PRECACHE = ["/assets/Calculators-BbrTwk5o.js","/assets/Compliance-7dAHyhEi.js","/assets/Dashboard-C-bi2z1g.js","/assets/Farm-DRVa5_7v.js","/assets/ImportBox-DFX2ItDN.js","/assets/Invoices-BNm-2sb2.js","/assets/Monitor-AiGnJXNL.js","/assets/Payroll-Dyoq35FD.js","/assets/PlotFiles-BC4BPnzA.js","/assets/PlotMap-CrctrAhj.js","/assets/Proof-CbG0o0j4.js","/assets/QuestPanel-AvYZiWry.js","/assets/QuickAdd-D73NakH8.js","/assets/Reports-CC8dpjJR.js","/assets/Review-CvJ5AN1I.js","/assets/Shell-BpBuS7fe.js","/assets/Statements-fqnncrrf.js","/assets/Tax-DpiZEgK8.js","/assets/Transactions-DS2ob1Dz.js","/assets/Wazobia-DSiPQREG.js","/assets/blocks-D4yCGEkB.js","/assets/browser-yBWtuhVu.js","/assets/calcs-Duy1NiL2.js","/assets/csv-CYXar_CD.js","/assets/draft-DoeAhF3D.js","/assets/geo-CVinl3ee.js","/assets/index-BHPKlxg7.js","/assets/index-BTV-rogW.js","/assets/index-CEcINbWg.js","/assets/index-CfviTtKE.css","/assets/index-CzDskbA5.js","/assets/index-DOm3v9IO.js","/assets/index-TdpENWf4.js","/assets/index-fM7D3LWM.js","/assets/index-mamRwOT9.js","/assets/licTypes-MLFrgGUf.js","/assets/motion-Tex1AGAJ.js","/assets/react-B8TO8PI-.js","/assets/short-C0NMEiXo.js","/assets/supabase-Ds18Gkmy.js","/index.html"], LATER = ["/assets/atkinson-hyperlegible-mono-latin-400-normal-CmMGer93.woff2","/assets/atkinson-hyperlegible-mono-latin-500-normal-CfDLaOZW.woff2","/assets/atkinson-hyperlegible-mono-latin-600-normal-BiYyYOKJ.woff2","/assets/atkinson-hyperlegible-next-latin-400-normal-FfmJh7DR.woff2","/assets/atkinson-hyperlegible-next-latin-500-normal-gHP6TDRs.woff2","/assets/atkinson-hyperlegible-next-latin-600-normal-BBuhw47K.woff2","/assets/atkinson-hyperlegible-next-latin-700-normal-Dpiyiu63.woff2","/assets/atkinson-hyperlegible-next-latin-ext-400-normal-BalHKn7d.woff2","/assets/atkinson-hyperlegible-next-latin-ext-500-normal-CUASR3PD.woff2","/assets/atkinson-hyperlegible-next-latin-ext-600-normal-kZZEtAc7.woff2","/assets/atkinson-hyperlegible-next-latin-ext-700-normal-CBw-mJf_.woff2","/assets/doto-latin-900-normal-4WJMlB6x.woff2","/assets/doto-latin-ext-900-normal-7b41OKfP.woff2","/assets/geist-mono-latin-400-normal-DTRLJnHl.woff2","/assets/geist-mono-latin-500-normal-YINYabwD.woff2","/assets/geist-mono-latin-700-normal-DDxuFlf6.woff2","/assets/geist-mono-latin-ext-400-normal-DI-rJ0UV.woff2","/assets/geist-mono-latin-ext-500-normal-Buglb9-a.woff2","/assets/geist-mono-latin-ext-700-normal-Dk9F-MRR.woff2","/assets/invoicePdf-DtVld02j.js","/assets/literata-latin-600-normal-A9sHopYh.woff2","/assets/literata-latin-700-normal-DYBWKELl.woff2","/assets/literata-latin-800-normal-CAgJjmlx.woff2","/assets/literata-latin-ext-600-normal-iLkdh2tW.woff2","/assets/literata-latin-ext-700-normal-Cd5BSFN5.woff2","/assets/literata-latin-ext-800-normal-YXqKKZyQ.woff2","/assets/literata-vietnamese-600-normal-CKzxoyei.woff2","/assets/literata-vietnamese-700-normal-Cmj-gDIS.woff2","/assets/literata-vietnamese-800-normal-qsFxgcG0.woff2","/assets/mono-500-DhSINlEW.ttf","/assets/pdf.min-BF10Kdvk.js","/assets/pdf.worker.min-B9InVt28.js","/assets/qrcode-B_eXjzpw.js","/assets/symbols-CiV3LxAt.ttf","/assets/text-400-BNKDrENk.ttf","/assets/text-400-ext-BYQDlPaW.ttf","/assets/text-700-CTRIvEBb.ttf","/assets/text-700-ext-5i5zKwCQ.ttf","/assets/web-25PdyZDB.js","/assets/web-BCYWiJX6.js","/assets/web-BVZCetEZ.js","/assets/web-MFRw8Qkj.js","/assets/web-a-s08tru.js","/icons/apple-touch-icon.png","/icons/favicon-32.png","/icons/icon-512.png"], LANGS = {"sw":"/assets/sw-CZCpM_2e.js","zu":"/assets/zu-C6yPJwTp.js","fr":"/assets/fr-D-5ILZUx.js","pt":"/assets/pt-BRfJy9As.js","es":"/assets/es-CTfQQ65U.js"};
+const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/theme-init.js?v=88d60f48cb", "/boot.css?v=88d60f48cb", "/boot.js?v=88d60f48cb", "/fonts/doto-900.woff2"];
 // The page itself is fetched with the release in its address, so the web host's cache cannot hand over last release's page.
 // A file with the same release name that the phone already has (from last release, or from a download that was cut off) is
 // copied, not paid for again.
@@ -25,21 +27,33 @@ const add = async (c, u) => {
   const res = await whole(new Request(u === "/" ? "/?v=" + VERSION.slice(3) : u, { cache:u.startsWith("/assets/") ? "default" : "reload" }));   // an app file has its release in its name: the copy the page just fetched is good
   if (res.ok) return c.put(u, res);
 };
+const KEEP = "rc-keep", MINE = /^rc-[0-9a-f]{6,}$/;   // KEEP: the farmer's language, written by the page (src/lib/update.js), so a new release brings it along
+const lang = () => caches.open(KEEP).then(c => c.match("/__lang")).then(r => r ? r.text() : "").catch(() => "");
+// What the phone already has from the last release costs nothing: it is copied first, whatever list it is on.
+const copy = async (c, u) => { if (await c.match(u)) return true; const had = u.startsWith("/assets/") && await caches.match(u, { ignoreVary:true }); if (had) await c.put(u, had); return !!had; };
+// Two files at a time, in this order, so the download never crowds out the page being opened.
+const fetchAll = (c, list) => { const line = [...list], work = async () => { for (let u; (u = line.shift());) await add(c, u); }; return Promise.all([work(), work()]); };
 // A release takes over only when every file its screens need has arrived. If the connection drops, the old release stays in
-// charge and the phone carries on from there next time. The big PDF files may follow later. The page goes in last.
+// charge and the phone carries on from there next time. The page goes in last.
 self.addEventListener("install", e => e.waitUntil(caches.open(VERSION).then(async c => {
-  const all = [...new Set([...SHELL, ...PRECACHE])].filter(u => u !== "/" && u !== "/index.html");
-  // What the first screen needs comes first, and only two at a time, so the download never crowds out the page being opened.
-  const need = u => (/\/assets\/(index|react|supabase|motion|Shell)/.test(u) ? 0 : u.startsWith("/assets/") && !u.endsWith(".js") ? 2 : 1);
-  const line = all.filter(u => !BIG(u)).sort((a, b) => need(a) - need(b)), work = async () => { for (let u; (u = line.shift());) await add(c, u); };
-  await Promise.all([work(), work()]);
+  for (const u of [...LATER, ...Object.values(LANGS)]) await copy(c, u);
+  const own = await lang(), before = (await caches.keys()).some(k => MINE.test(k) && k !== VERSION);
+  // The language is not known yet (the last release did not write it down): all of them, so no farmer loses his after an update.
+  const words = LANGS[own] ? [LANGS[own]] : own === "en" || !before ? [] : Object.values(LANGS);
+  const first = u => (/\/assets\/(index|react|supabase|motion|Shell)/.test(u) ? 0 : 1), all = [...SHELL, ...PRECACHE].filter(u => u !== "/" && u !== "/index.html").sort((a, b) => first(a) - first(b));
+  await fetchAll(c, [...new Set([...all, ...words])]);
   await add(c, "/"); const page = await c.match("/"); if (!page) throw new Error("no page"); await c.put("/index.html", page);
-  for (const u of all.filter(BIG)) await add(c, u).catch(() => {});
   await self.skipWaiting();
 })));
+// The rest, asked for by the app once it stands and the line is free. On a weak or costly line only what is likely needed soon.
+let filling = null;
+const fill = weak => filling ||= caches.open(VERSION).then(async c => {
+  const own = LANGS[await lang()], fonts = LATER.filter(u => /\.woff2$/.test(u)), qr = LATER.filter(u => /qrcode/.test(u)), rest = LATER.filter(u => !fonts.includes(u) && !qr.includes(u));
+  for (const u of [...(own ? [own] : []), ...qr, ...(weak ? [] : [...fonts, ...rest, ...Object.values(LANGS)])]) await add(c, u).catch(() => {});
+}).finally(() => { filling = null; });
 // The release before this one is kept too: a page opened from the old copy can still fetch its own screens after the
 // new release takes over. Older ones are deleted.
-self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => { const old = ks.filter(k => k !== VERSION); return Promise.all(old.slice(0, -1).map(k => caches.delete(k))); }).then(() => self.clients.claim())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => { const old = ks.filter(k => MINE.test(k) && k !== VERSION); return Promise.all(old.slice(0, -1).map(k => caches.delete(k))); }).then(() => self.clients.claim())));
 // Look in this release's store first, then in the one kept from the release before. (caches.match on its own searches the
 // oldest store first, which could hand back last release's icon or page under the same name.)
 const look = (req) => caches.open(VERSION).then(c => c.match(req, { ignoreVary:true })).then(h => h || caches.match(req, { ignoreVary:true }));
@@ -64,10 +78,10 @@ self.addEventListener("fetch", e => {
   }
   // App files have a new name every release, so matching on the address alone is safe ("ignoreVary": a server that
   // varies by Origin would otherwise make the stored copy look different from the page's own request).
-  e.respondWith(look(r).then(hit => hit || fetch(r).then(res => { if (res.ok && (u.pathname.startsWith("/assets/") || u.pathname.startsWith("/icons/"))) { const c = res.clone(); caches.open(VERSION).then(x => x.put(r, c)); } return res; })));
+  e.respondWith(look(r).then(hit => hit || fetch(r).then(res => { if (res.ok && (u.pathname.startsWith("/assets/") || u.pathname.startsWith("/icons/"))) { const c = res.clone(); caches.open(VERSION).then(x => x.put(r, c)); } return res; })).catch(() => Response.error()));
 });
 // The page asks which release is in charge (src/lib/update.js), to say when a newer one is ready.
-self.addEventListener("message", e => { if (e.data === "release") e.ports[0]?.postMessage(VERSION); });
+self.addEventListener("message", e => { if (e.data === "release") e.ports[0]?.postMessage(VERSION); else if (e.data?.fill) e.waitUntil(fill(!!e.data.weak)); });
 
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }

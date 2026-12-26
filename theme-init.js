@@ -21,6 +21,9 @@ try {
     gr.classList.add("glass"); gr.style.setProperty("--glass-p", gp + "%"); gr.style.setProperty("--glass-pe", Math.min(97, gp + 25) + "%");
   }
 } catch (e) {}
+/* 4. A weak or slow line and no copy of the app on this phone yet: the phone's own fonts, so no letters have to travel (class "lite",
+   end of styles.js). Once the app is stored, its own fonts are used: they cost nothing then. */
+try { var nc = navigator.connection; if (nc && (nc.saveData || /2g|3g/.test(nc.effectiveType || "")) && !(navigator.serviceWorker && navigator.serviceWorker.controller)) document.documentElement.classList.add("lite"); } catch (e) {}
 /* A part of the app that does not arrive (the line dropped for a moment) is noted here, before anything can fail; boot.js
    then fetches it again by itself. */
 if (typeof window !== "undefined" && window.addEventListener) { window.__lost = [];

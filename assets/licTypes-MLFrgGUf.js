@@ -1,0 +1,1 @@
+const e=["Plant health (phytosanitary) certificate","Exporter licence","Organic certification","GlobalG.A.P.","Fairtrade or Rainforest Alliance","Food safety registration (NAFDAC, FDA or similar)","Pesticide applicator licence","Land title or lease","Cooperative membership","Other"];export{e as L};
