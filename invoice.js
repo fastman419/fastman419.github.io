@@ -1,6 +1,7 @@
 // The buyer's check page for an invoice: invoice.html?t=<token>. Plain words, never server text; no cookies, no tracking.
 const $ = id => document.getElementById(id), cfg = window.RC_VERIFY || {};
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+// Hidden letters that turn text round or cannot be seen are taken out: they could make a false name look like something else.
+const esc = s => String(s ?? "").replace(/[\u0000-\u0008\u00ad\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const money = (n, cur) => { const v = Number(n) || 0, f = Math.round(v * 100) % 100 ? 2 : 0; try { return new Intl.NumberFormat("en", { style:"currency", currency:cur || "NGN", currencyDisplay:"narrowSymbol", minimumFractionDigits:f, maximumFractionDigits:f }).format(v); } catch { return (cur || "") + " " + v.toFixed(f); } };
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const day = v => { const x = String(v || "").slice(0, 10), t = Date.parse(x + "T00:00:00Z"); return esc(/^\d{4}-\d{2}-\d{2}$/.test(x) && !isNaN(t) ? new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" }).format(t) : x); };

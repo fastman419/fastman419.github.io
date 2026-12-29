@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id), cfg = window.RC_VERIFY || {};
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+// Hidden letters that turn text round or cannot be seen are taken out: they could make a false name look like something else.
+const esc = s => String(s ?? "").replace(/[\u0000-\u0008\u00ad\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const canonical = v => v === null || typeof v !== "object" ? JSON.stringify(v) : Array.isArray(v) ? "[" + v.map(canonical).join(",") + "]" : "{" + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ":" + canonical(v[k])).join(",") + "}";
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function sigOk(payload, sig) { try { const k = await crypto.subtle.importKey("raw", unb64(cfg.publicKey), { name:"Ed25519" }, false, ["verify"]); return await crypto.subtle.verify("Ed25519", k, unb64(sig), new TextEncoder().encode(canonical(payload))); } catch { return false; } }
