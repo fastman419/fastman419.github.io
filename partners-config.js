@@ -1,0 +1,2 @@
+// Public by design: the project's address, its public key and Google's client ID. What a partner may see is decided on the server.
+window.RC_PARTNERS = { url: "https://cxofeojtchhpuneyylqn.supabase.co", key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN4b2Zlb2p0Y2hocHVuZXl5bHFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4NjMyNTUsImV4cCI6MjA4ODQzOTI1NX0.gwO8JBU6gh_2VsJAi_aaOJO4q2x3LZIbh5vNEfdtS28", google: "802401305099-068h57hsen8f8ikp7629b428c70hqm2f.apps.googleusercontent.com" };
