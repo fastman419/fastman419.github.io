@@ -3,10 +3,14 @@
 (function () {
   var note = document.getElementById("sk-note"); if (!note) return;
   var t = note.querySelector("b"), p = note.querySelector("span"), btn = note.querySelector("button");
+  // The app's words have not arrived yet, so the few of this page are here. Portuguese when it was chosen, or is the phone's language.
+  var l = ""; try { l = localStorage.getItem("rc_lang") || ""; } catch (e) {} var pt = (l || navigator.language || "").slice(0, 2).toLowerCase() === "pt";
+  function say(en, po) { return pt ? po : en; }
+  if (pt) { document.documentElement.lang = "pt"; if (btn) btn.textContent = "Tentar de novo"; var op = document.querySelector(".sk-sr"); if (op) op.textContent = "A abrir o Recordance…"; }
   function show() {
     if (!document.getElementById("sk-note")) return;   // the app has started
-    if (navigator.onLine === false) { t.textContent = "No internet right now"; p.textContent = "Recordance opens without internet once it has been opened online one time. Connect to finish opening it, and it will work offline after that."; }
-    else { t.textContent = "Slow internet"; p.textContent = "Recordance is still loading. Your records are safe on this phone. This can take a little longer on a weak connection."; }
+    if (navigator.onLine === false) { t.textContent = say("No internet right now", "Sem internet agora"); p.textContent = say("Recordance opens without internet once it has been opened online one time. Connect to finish opening it, and it will work offline after that.", "O Recordance abre sem internet depois de ter sido aberto online uma vez. Ligue-se para acabar de o abrir e depois funciona sem internet."); }
+    else { t.textContent = say("Slow internet", "Internet lenta"); p.textContent = say("Recordance is still loading. Your records are safe on this phone. This can take a little longer on a weak connection.", "O Recordance ainda está a carregar. Os seus registos estão seguros neste celular. Com uma ligação fraca, pode demorar um pouco mais."); }
     note.hidden = false;
   }
   var small = document.createElement("small"); small.style.cssText = "display:block;margin-top:8px;opacity:.8"; note.appendChild(small);
@@ -16,7 +20,7 @@
   function count() {
     if (!document.getElementById("sk-note")) return clearInterval(tick);
     var got = {}; try { performance.getEntriesByType("resource").forEach(function (r) { if (r.responseEnd > 0) got[r.name] = 1; }); } catch (e) {}
-    var n = parts.filter(function (u) { return got[u]; }).length; small.textContent = n + " of " + parts.length + " parts are here." + (mine ? " (" + mine.slice(0, 6) + (window.__lost && window.__lost.length ? ", " + window.__lost[0] : "") + ")" : "");
+    var n = parts.filter(function (u) { return got[u]; }).length; small.textContent = n + say(" of ", " de ") + parts.length + say(" parts are here.", " partes já chegaram.") + (mine ? " (" + mine.slice(0, 6) + (window.__lost && window.__lost.length ? ", " + window.__lost[0] : "") + ")" : "");
   }
   var tick = setInterval(count, 1000);
   // A part was lost on the way: open again by itself, a little later each time, at most 5 times in ten minutes. Parts that did
