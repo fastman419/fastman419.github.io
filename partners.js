@@ -43,16 +43,26 @@
       msg.textContent = ""; id.renderButton(box, { type:"standard", theme:"outline", size:"large", text:"continue_with", shape:"pill", width:Math.max(200, Math.min(360, g.clientWidth - 40)), locale:"en" });
     }).catch(function () { msg.textContent = "Google sign-in could not load here. Check the internet, or open this page in Chrome, Edge or Safari."; });
   }
-  function out() { var s = ses; keep(null); who = null; if (s) fetch(C.url + "/auth/v1/logout?scope=local", { method:"POST", headers:{ apikey:C.key, Authorization:"Bearer " + s.a } }).catch(function () {}); location.href = "/partners/"; }
+  function leave(to) { var s = ses; keep(null); who = null; if (s) fetch(C.url + "/auth/v1/logout?scope=local", { method:"POST", keepalive:true, headers:{ apikey:C.key, Authorization:"Bearer " + s.a } }).catch(function () {}); location.href = to; }
+  function out() { leave("/partners/"); }
+  /* A farmer who came here by mistake is shown the way to the farm book, before and after signing in (30 Dec 2026: one stopped at the application). */
+  function farmBook(label, quiet) { return el("a", { cls:quiet ? "b ghost" : "b", href:"/", "data-who":"farmer", on:{ click:function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); leave("/"); } } }, label); }
+  function choose(title) {
+    var g = document.getElementById("gate"); if (!g) return;
+    g.replaceChildren(el("section", { cls:"card", id:"signin", tabindex:"-1", "aria-labelledby":"whoq" }, el("h3", { id:"whoq" }, "Are you a farmer or an organisation?"), el("p", {}, "This page is for organisations. Farmers keep their records in the farm book."),
+      el("div", { cls:"who2" }, farmBook("I'm a farmer"), el("button", { type:"button", cls:"b ghost", "data-who":"org", on:{ click:function () { gate(title); } } }, "I'm from an organisation"))));
+    var c = document.getElementById("signin"); c.focus({ preventScroll:true }); c.scrollIntoView({ block:"nearest" });
+  }
 
   /* ---------- the application ---------- */
-  function shell(node) { root.replaceChildren(el("header", { cls:"pt" }, el("a", { cls:"pn", href:"/partners/" }, "RECORDANCE"), el("button", { type:"button", cls:"b ghost", on:{ click:out } }, "Sign out")), el("main", { cls:"front", id:"front" }, node)); scrollTo(0, 0); }
+  function shell(node) { root.replaceChildren(el("header", { cls:"pt" }, el("a", { cls:"pn", href:"/", "aria-label":"Recordance home" }, "RECORDANCE"), el("button", { type:"button", cls:"b ghost", on:{ click:out } }, "Sign out")), el("main", { cls:"front", id:"front" }, node)); scrollTo(0, 0); }
   function form(p) {
     var box = {}, err = el("p", { cls:"er", role:"alert" }), send = el("button", { type:"submit", cls:"b" }, "Send application"), f = function (k, l, o) { return el("label", {}, l, box[k] = el(o && o.long ? "textarea" : "input", { name:k, maxlength:o && o.max || 120, required:true, autocomplete:o && o.ac || "off" })); };
     shell(el("form", { cls:"form", novalidate:true, on:{ submit:function (e) {
       e.preventDefault(); err.textContent = ""; for (var k in box) if (k !== "agree" && box[k].value.trim().length < 2) { err.textContent = "Please fill in every box."; box[k].focus(); return; } if (!box.agree.checked) { err.textContent = "Please agree to the rules for partners."; box.agree.focus(); return; }
       send.disabled = true; ask({ op:"apply", org:box.org.value, person:box.person.value, role:box.role.value, reg:box.reg.value, why:box.why.value, agree:true }).then(function (r) { who.partner = r.partner; waiting(); }).catch(function (x) { send.disabled = false; if (x.out) return front(); err.textContent = words(x); });
     } } }, el("h1", {}, "Apply for access"), p && p.status === "rejected" && el("section", { cls:"card", role:"status" }, el("b", {}, "Your last application was not approved."), el("p", {}, p.note)), el("p", { cls:"mu" }, "Signed in as " + who.email),
+      el("section", { cls:"card", id:"notfarmer" }, el("b", {}, "Are you a farmer?"), el("p", {}, "This form is for banks, lenders and other organisations. Your sales, costs and GPS plots go in the farm book."), farmBook("Open my farm book", true)),
       f("org", "Organisation", { ac:"organization" }), f("reg", "Licence or registration number", { max:80 }), f("person", "Your full name", { ac:"name" }), f("role", "Your job there", { ac:"organization-title" }), f("why", "What do you need the records for?", { long:true, max:600 }),
       el("label", { cls:"check" }, box.agree = el("input", { type:"checkbox", name:"agree" }), el("span", {}, "We will use what we see only for this purpose, will not sell it or pass it on, will keep it safe, and will delete it when we no longer need it or our access ends. We agree to the ", el("a", { href:"/terms.html", target:"_blank", rel:"noreferrer" }, "Terms"), " and the ", el("a", { href:"/privacy.html#support", target:"_blank", rel:"noreferrer" }, "Privacy Policy"), ".")), err, send));
   }
@@ -121,8 +131,10 @@
     return ask({ op:"me" }).then(function (r) { who = r; var p = r.partner; if (!p || p.status === "rejected") return form(p); if (!p.clear) return waiting(); route(); })
       .catch(function (e) { if (e.out) return front(); shell(el("section", { cls:"card", role:"alert" }, el("b", {}, words(e)), el("div", {}, el("button", { type:"button", cls:"b", on:{ click:start } }, "Try again")))); });
   }
-  document.getElementById("in").addEventListener("click", function () { gate("Partner sign in"); }); document.getElementById("apply").addEventListener("click", function () { gate("Sign in to apply"); });
+  document.getElementById("in").addEventListener("click", function () { choose("Partner sign in"); }); document.getElementById("apply").addEventListener("click", function () { choose("Sign in to apply"); });
   addEventListener("hashchange", route);
+  /* Back after leaving: a browser may show the page as it was, form and email included, though the sign-in is over. */
+  addEventListener("pageshow", function (e) { if (e.persisted && !ses) front(); });
   try { ses = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { ses = null; }
   if (ses && ses.a && ses.r) start(); else { ses = null; front(); }
 })();
